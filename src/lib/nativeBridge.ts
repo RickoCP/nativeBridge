@@ -5,6 +5,8 @@ export type AndroidSaveResult = {
   message: string;
 };
 
+type OnImageSaveResultHandler = (success: unknown, message: unknown) => void;
+
 type NativeWindow = Window & {
   Android?: {
     saveBase64ImageData?: (base64: Base64Image, callbackName: string) => void;
@@ -18,7 +20,7 @@ type NativeWindow = Window & {
       }
     >;
   };
-  [key: string]: unknown;
+  onImageSaveResult?: OnImageSaveResultHandler;
 };
 
 let androidResultHandler: ((result: AndroidSaveResult) => void) | null = null;
@@ -62,10 +64,10 @@ export const sendBase64toAndroid = (
     console.log('androidInterface:',androidInterface)
 
     if (androidInterface && typeof androidInterface.saveBase64ImageData === "function") {
-      const callbackName = "onImageSaveResult";
+      const callbackName = "onImageSaveResult" as const;
 
       androidResultHandler = onResult ?? null;
-      (nativeWindow as Record<string, unknown>)[callbackName] = onImageSaveResult;
+      nativeWindow[callbackName] = onImageSaveResult;
 
       androidInterface.saveBase64ImageData(base64String, callbackName);
     } else {
